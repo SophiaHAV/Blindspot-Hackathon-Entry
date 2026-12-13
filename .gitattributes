@@ -3,3 +3,5 @@ data/raw/** -text
 *.png binary
 *.zip binary
 *.ods binary
+*.npz binary
+data/processed/**/*.csv text eol=lf

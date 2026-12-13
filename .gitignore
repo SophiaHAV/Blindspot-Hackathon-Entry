@@ -17,3 +17,10 @@ data/raw/dtu-28106633-v1/*
 !data/raw/dtu-28106633-v1/a_eems.zip
 !data/raw/dtu-28106633-v1/b_metadata.ods
 !data/raw/dtu-28106633-v1/readme.txt
+# Keep this small, reviewed Stage 1 export available without a Python setup.
+!data/processed/dtu-28106633-v1/
+data/processed/dtu-28106633-v1/*
+!data/processed/dtu-28106633-v1/eems.npz
+!data/processed/dtu-28106633-v1/samples.csv
+!data/processed/dtu-28106633-v1/concentrations.csv
+!data/processed/dtu-28106633-v1/missing_counts.csv
