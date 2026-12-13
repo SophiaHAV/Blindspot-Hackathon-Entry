@@ -26,9 +26,3 @@ The [Python package](../src/aerochemical/), [notebook](../notebooks/01_dataset_e
 **32 tests passed** on CPython 3.12.14 in two environments. The clean environment used NumPy 2.5.5, pandas 3.0.6 and Matplotlib 3.11.2. The other used NumPy 2.3.5, pandas 2.2.3 and Matplotlib 3.10.8. The 26 offline fixture cases cover parsing, failures, units, matching and safe downloads. Six release tests include independent comparison of every exported intensity and metadata value to the source, unchanged original hashes, and repeatable exports. The notebook ran in Jupyter locally. Hosted Colab execution remains unverified.
 
 The project uses real incremental Git commits on top of the original repository. See [AI assistance](ai_assistance.md) and [reproduction instructions](../README.md).
-
-## What needs human input next
-
-No manual acquisition is required for the DTU workflow. For the optional USGS studies, the linked instructions specify local archive names and known metadata filenames. Original attachment names behind the access errors could not be verified.
-
-Before proposing a Stage 2 validation split, request sampling locations and group mappings, corrections to any mislabeled samples, and clarification of blank, zero and sub-limit chemistry from the depositors. Seek an independent campaign with strong and weak signals. Then compare a simple group-held-out baseline to an interpretable regression, with any feature selection confined to training groups. See [the roadmap](development_roadmap.md) and [limitations](limitations.md).
