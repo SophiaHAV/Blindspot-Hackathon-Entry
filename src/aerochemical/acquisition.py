@@ -10,7 +10,7 @@ RELEASE = "dtu-28106633-v1"
 # Figshare file IDs and SHA-256 digests of the v1 downloads. At initial
 # acquisition each file also matched the publisher's MD5 in the version API.
 FILES = {
-    "a_eems.zip": (51518081, "3a2f392182658df8b236983b8faab6b68da4676883fb449db7f8547fc18a168a"),
+    "a_eems.zip": (51518081, "5a2f392182658df8b236983b8faab6b68da4676883fb449db7f8547fc18a168a"),
     "b_metadata.ods": (51518084, "f6e2df2b93010d557f1d186479576823e02eb48fa541b8e952f3f53130c1bab9"),
     "readme.txt": (51518186, "c76c96594c221897a7ba5dda8db189fc9c0d82eddbf045909904b69858fafc34"),
 }
