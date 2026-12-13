@@ -1,0 +1,5 @@
+# Do not normalize line endings of checksum-pinned inputs.
+data/raw/** -text
+*.png binary
+*.zip binary
+*.ods binary

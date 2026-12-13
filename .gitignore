@@ -11,3 +11,9 @@ data/raw/*
 !data/raw/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
+# Only the redistributable, verified DTU release belongs in source control.
+!data/raw/dtu-28106633-v1/
+data/raw/dtu-28106633-v1/*
+!data/raw/dtu-28106633-v1/a_eems.zip
+!data/raw/dtu-28106633-v1/b_metadata.ods
+!data/raw/dtu-28106633-v1/readme.txt
