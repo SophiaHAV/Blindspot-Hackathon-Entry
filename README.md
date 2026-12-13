@@ -2,62 +2,55 @@
 
 **Blind Spot Hackathon · Stage 1 · Aquatic fluorescence**
 
-Water monitoring can become difficult long after a conflict leaves the headlines. AeroChemical asks whether simpler optical measurements could eventually help screen water for pollution in places with limited access, including Ukraine and Sudan. This first experiment uses **real groundwater samples from Denmark** to check what evidence is available before designing an instrument.
+AeroChemical investigates optical water monitoring for places where sampling is difficult, including Ukraine and Sudan. This Python pipeline pairs laboratory fluorescence with independently measured chemical concentrations from one groundwater plume in Grindsted, Denmark.
 
-[Open in Google Colab](https://colab.research.google.com/github/SophiaHAV/Blindspot-Hackathon-Entry/blob/main/notebooks/01_dataset_exploration.ipynb) · [Explore seven figures](results/README.md) · [Read the quality report](results/quality.md) · [Download the project ZIP](https://github.com/SophiaHAV/Blindspot-Hackathon-Entry/archive/refs/heads/main.zip)
+[Seven figures](results/README.md) · [Quality report](results/quality.md) · [Processed data](data/processed/dtu-28106633-v1/) · [Stage 1 report](docs/stage1_report.md)
 
-## What worked
+## Findings and limitations
 
-The Python pipeline reads laboratory excitation–emission matrices (EEMs), verifies their wavelength axes and units, matches chemical measurements by exact sample ID, and exports the measurements and a quality audit. An EEM shows how fluorescence changes with **both** the wavelength used to illuminate the sample and the wavelength observed.
+An excitation–emission matrix (EEM) records fluorescence at each combination of illumination and emission wavelengths. All 140 EEMs matched the chemistry spreadsheet by exact sample ID.
 
-| Verified in the DTU files | Result |
+| Measurement | DTU release |
 |---|---|
-| Matched EEMs and spreadsheet rows | 140 of 140, collected in one groundwater plume |
-| Grid per sample | 82 emission rows, 330.7–598.7 nm × 71 excitation columns, 240–450 nm |
-| Fluorescence | Source-corrected Raman units (R.U.), 140,939 of 815,080 cells missing |
-| Chemical concentrations | 549 numeric entries in µg/L across 121 samples. 10 of 13 analyte columns have values |
-| Field sensor | 80 readings in millivolts, separate from laboratory fluorescence |
-| Automated checks | 32 tests passed, including comparison with every original EEM cell |
+| EEM grid | 82 emission rows (330.7–598.7 nm) × 71 excitation columns (240–450 nm) |
+| Fluorescence | 140,939 of 815,080 cells missing. Intensities are in Raman units (R.U.) |
+| Chemistry | 549 numeric concentrations (µg/L) across 121 samples and 10 of 13 analytes |
+| Field sensor | 80 readings in millivolts |
 
-**Which samples would we lose by requiring complete chemistry?** Only 78 samples had values for all three compounds studied together by Vinther et al. At 255 nm excitation and 340.4 nm emission, median fluorescence was 36.46 R.U. in those 78 samples and 0.20 R.U. in the other 62. Training only on the first group could leave weak fluorescence poorly represented. We do not know why individual chemistry cells were blank.
+At 255 nm excitation and 340.4 nm emission, median fluorescence was **36.46 R.U.** for the 78 samples with reported sulfanilic acid, sulfanilamide and sulfaguanidine concentrations, versus **0.20 R.U.** for the other 62. Requiring all three values could underrepresent weak signals. The reasons for blank cells are unknown.
 
-![The same EEM measurement in two groups defined by chemistry availability](results/figures/07_coverage.png)
+![Fluorescence distributions by availability of the three concentrations](results/figures/07_coverage.png)
 
-This is a data coverage finding. It does not demonstrate pollutant identification, water safety, or airborne or orbital detection. The source paper also discusses possible sample mislabeling. Exact ID matches cannot resolve that issue.
+The [study](https://doi.org/10.1016/j.chemosphere.2024.144009) reports possible sample mislabeling. Repeated sampling identifiers also raise questions about independence. These observations cannot establish pollutant specificity, water safety or remote detection capability. See [limitations](docs/limitations.md) and [next steps](docs/development_roadmap.md).
 
-## Try it without installing anything
+## Run in Google Colab
 
-1. Open the [Colab notebook](https://colab.research.google.com/github/SophiaHAV/Blindspot-Hackathon-Entry/blob/main/notebooks/01_dataset_exploration.ipynb). A free CPU runtime is sufficient.
-2. Choose **Runtime → Run all**. The first cell gets this repository, including the three DTU files, and installs the Python dependencies. The next cell validates the inputs and runs the pipeline. The printed revision identifies the code you used.
-3. In section 3, try changing `sample_id` to `"DP10d80s02"` or `excitation` to `345`. Rerun the selection and plotting cells. Choose a value from the measured grid.
-4. To see all seven figures in the notebook, set `show_figures = True` in the last cell and rerun it. Use Colab's **Files** panel to save anything you want to keep before disconnecting. Changes in that runtime are temporary.
+Open the [notebook](https://colab.research.google.com/github/SophiaHAV/Blindspot-Hackathon-Entry/blob/main/notebooks/01_dataset_exploration.ipynb) and choose **Runtime → Run all**. The setup cell downloads the repository and installs dependencies. A CPU runtime is sufficient. Change `sample_id` or `excitation` in section 3 to inspect another measurement. Save results before disconnecting.
 
-The notebook was executed in a local Jupyter kernel. The hosted Colab service was not used for testing. The [checked-in results](results/) are also readable without running code or signing in.
+## Run locally
 
-## Run on your computer
-
-Use Python 3.10 or newer. Python 3.12 was tested. Download and extract the [project ZIP](https://github.com/SophiaHAV/Blindspot-Hackathon-Entry/archive/refs/heads/main.zip) and open a terminal in the folder that contains this README. If you use Git, the following alternative also includes the full development history.
+Use Python 3.10 or newer (tested on 3.12). Extract the [project ZIP](https://github.com/SophiaHAV/Blindspot-Hackathon-Entry/archive/refs/heads/main.zip) and open a terminal in the folder containing this README, or clone with Git.
 
 ```bash
 git clone https://github.com/SophiaHAV/Blindspot-Hackathon-Entry.git
 cd Blindspot-Hackathon-Entry
 ```
 
-Create an isolated Python environment. On macOS or Linux use the following commands.
+Create and activate a virtual environment on macOS or Linux.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-On Windows use Command Prompt.
+On Windows, use Command Prompt.
 
 ```bat
 py -3 -m venv .venv
 .venv\Scripts\activate.bat
 ```
 
-On either system, run these commands from the project folder with the environment activated.
+Install the package, regenerate the outputs and run the offline tests.
 
 ```bash
 python -m pip install -r requirements.txt -e .
@@ -65,45 +58,14 @@ python -m aerochemical
 python -m pytest -q
 ```
 
-The install command adds the libraries and makes the code in `src/` importable. The run should print **140 exact sample matches, 121 with numeric chemistry**. It rewrites the generated files under `data/processed/` and `results/`. Keep personal edits elsewhere. The tests use temporary directories and need no network.
+Expect **140 exact sample matches, 121 with numeric chemistry** and **32 passing tests**. The pipeline rewrites generated files in `data/processed/` and `results/`. For the tested Linux Python 3.12 versions, use `python -m pip install -c constraints-tested.txt -r requirements.txt -e .` for the install step.
 
-Inspect one real measurement and all its available concentrations.
+The original DTU files are included and verified by SHA-256. Run `python -m aerochemical --download` to fetch missing files. The [source guide](data/DATA_SOURCES.md) covers checksum failures and the two USGS releases excluded after HTTP 403 download errors.
 
-```bash
-python scripts/inspect_sample.py DP10d112s02 --excitation 255 --emission 340.4
-```
+See [methods, sample lookup and data formats](docs/methodology.md) and [scientific background](docs/scientific_background.md). For local notebook use, run `python -m pip install jupyterlab` then `python -m jupyterlab notebooks/01_dataset_exploration.ipynb`.
 
-You should see approximately **90.95 R.U.** The word `blank` means no numeric result was reported. To run the notebook locally, install Jupyter with `python -m pip install jupyterlab` and run `python -m jupyterlab notebooks/01_dataset_exploration.ipynb`.
+## Attribution
 
-### Getting the data and reproducing the run
+Laila Vinther and colleagues released [DTU Data v1](https://doi.org/10.11583/dtu.28106633.v1) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The original files are unchanged. AeroChemical produced the exports, summaries and figures. No software license has been selected.
 
-The three original [DTU v1 files](data/raw/dtu-28106633-v1/) are included. **No separate data download is needed.** Every run checks SHA-256 before parsing. To fetch missing files from Figshare, run `python -m aerochemical --download`. If an existing file fails verification, preserve that copy for inspection. Follow the [source and recovery guide](data/DATA_SOURCES.md) for exact names and links.
-
-The standard installation uses compatible package ranges. To use the tested Linux Python 3.12 dependency versions, install with `python -m pip install -c constraints-tested.txt -r requirements.txt -e .` in a new environment. Different plotting libraries or fonts can alter PNG rendering. The tests check the numeric arrays, missing values, chemistry, sample order and repeatability of exports.
-
-## Where to look
-
-| Output | What to inspect |
-|---|---|
-| [Data quality report](results/quality.md) and [JSON](results/quality.json) | Analytes, units, ranges, blanks, missing cells, repeated prefixes, source hashes and review flags |
-| [Figure gallery](results/README.md) | EEM heatmaps, emission profiles, distributions, missingness and exploratory chemical comparisons |
-| [Sample table](data/processed/dtu-28106633-v1/samples.csv) | IDs, archive paths, potential groups, sensor readings, missingness and inspection values |
-| [Concentration table](data/processed/dtu-28106633-v1/concentrations.csv) | All 1,820 sample–analyte rows, including numeric zeros and explicit blanks |
-| [EEM archive and missing counts](data/processed/dtu-28106633-v1/) | NumPy arrays ordered by sample, emission, excitation, plus a CSV of missing counts per wavelength pair |
-| [Python package](src/aerochemical/) and [tests](tests/) | Parsers, checks, standardized exports, report generation, plots and offline tests |
-
-## Scientific scope and next decision
-
-The Danish release was selected because we could verify real EEMs and independently measured chemistry on the same sample IDs. USGS records on produced waters and mercury were investigated, but the experimental downloads returned HTTP 403 here. Their measurements are excluded. Produced water cannot stand in for a petroleum spill in freshwater. Ordinary fluorescence could only act as an indirect proxy for mercury.
-
-**Before Stage 2**, clarify detection limits, blanks, possible sample mislabels and the physical meaning of repeated sampling identifiers. Seek an independent site or campaign. Only then evaluate an interpretable retrieval baseline with held-out groups. No retrieval model, channel optimization or instrument simulation is implemented.
-
-[Scientific background](docs/scientific_background.md) · [Methods and data dictionary](docs/methodology.md) · [Limitations](docs/limitations.md) · [Roadmap and CALIGOLA](docs/development_roadmap.md) · [Stage 1 report](docs/stage1_report.md)
-
-## Attribution, licensing and AI assistance
-
-Measurements come from Laila Vinther and colleagues, [DTU Data v1](https://doi.org/10.11583/dtu.28106633.v1), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The release files are unchanged. The conversion, summaries and figures are AeroChemical adaptations. See [full data credits](data/DATA_SOURCES.md) and the [associated Chemosphere paper](https://doi.org/10.1016/j.chemosphere.2024.144009).
-
-**Software licensing remains undecided.** The data license applies to the source measurements. Public visibility does not grant a software reuse license.
-
-ChatGPT and OpenAI Codex assisted with research, programming, tests, figures, documentation and verification. [The assistance record](docs/ai_assistance.md) explains what was automated and what still needs scientific review.
+ChatGPT and OpenAI Codex assisted with research, code, tests, figures, documentation and verification. See the [assistance record](docs/ai_assistance.md).

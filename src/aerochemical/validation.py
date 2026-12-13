@@ -55,28 +55,41 @@ def align(eems: list[EEM], metadata: pd.DataFrame, analytes: tuple[str, ...],
     """Require exact, unique IDs on both sides and a common, unaltered grid."""
     if not eems:
         raise ValueError("No EEM files found")
-    ids = pd.Index([e.sample_id for e in eems], name="sample_id")
+    ids = pd.Index([eem.sample_id for eem in eems], name="sample_id")
     check_ids(ids, "EEM")
     check_ids(metadata.index, "metadata")
     if not metadata.columns.is_unique or len(analytes) != len(set(analytes)):
         raise ValueError("Duplicate metadata fields or analytes")
     if not concentration_unit.strip() or set(analytes) - set(metadata.columns):
         raise ValueError("Missing concentration unit or analyte columns")
-    if set(ids) != set(metadata.index):
-        raise ValueError(f"Missing metadata {sorted(set(ids) - set(metadata.index))}, "
-                         f"missing EEMs {sorted(set(metadata.index) - set(ids))}")
+
+    eem_ids = set(ids)
+    metadata_ids = set(metadata.index)
+    if eem_ids != metadata_ids:
+        raise ValueError(f"Missing metadata {sorted(eem_ids - metadata_ids)}, "
+                         f"missing EEMs {sorted(metadata_ids - eem_ids)}")
+
     first = eems[0]
-    for e in eems:
-        validate_eem(e)
-        if first.intensity_unit != e.intensity_unit:
-            raise ValueError(f"{e.sample_id}: incompatible intensity unit")
-        if not (np.array_equal(first.excitation_nm, e.excitation_nm)
-                and np.array_equal(first.emission_nm, e.emission_nm)):
-            raise ValueError(f"{e.sample_id}: wavelength grid differs from {first.sample_id}")
+    for eem in eems:
+        validate_eem(eem)
+        if first.intensity_unit != eem.intensity_unit:
+            raise ValueError(f"{eem.sample_id}: incompatible intensity unit")
+        if not (np.array_equal(first.excitation_nm, eem.excitation_nm)
+                and np.array_equal(first.emission_nm, eem.emission_nm)):
+            raise ValueError(f"{eem.sample_id}: wavelength grid differs from {first.sample_id}")
+
     data = metadata.reindex(ids)
     values = data[list(analytes)].to_numpy(dtype=float)
     if np.isinf(values).any() or (values < 0).any():
         raise ValueError("Infinite or negative chemical concentration")
-    return Dataset(first.excitation_nm, first.emission_nm, np.stack([e.intensity for e in eems]),
-                   first.intensity_unit, data, [e.source_member for e in eems],
-                   analytes, concentration_unit)
+
+    return Dataset(
+        excitation_nm=first.excitation_nm,
+        emission_nm=first.emission_nm,
+        intensity=np.stack([eem.intensity for eem in eems]),
+        intensity_unit=first.intensity_unit,
+        metadata=data,
+        members=[eem.source_member for eem in eems],
+        analytes=analytes,
+        concentration_unit=concentration_unit,
+    )

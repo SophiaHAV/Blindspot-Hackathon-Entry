@@ -30,8 +30,14 @@ def read_eem(stream: BinaryIO, member: str) -> EEM:
         raise ValueError(f"{member}: invalid numerical CSV or ragged rows") from exc
     if grid.size == 0 or not np.isnan(grid[0, 0]):
         raise ValueError(f"{member}: expected a NaN corner")
-    result = EEM(PurePosixPath(member).stem, grid[0, 1:], grid[1:, 0],
-                 grid[1:, 1:], "R.U.", member)
+    result = EEM(
+        sample_id=PurePosixPath(member).stem,
+        excitation_nm=grid[0, 1:],
+        emission_nm=grid[1:, 0],
+        intensity=grid[1:, 1:],
+        intensity_unit="R.U.",
+        source_member=member,
+    )
     validate_eem(result)
     return result
 
@@ -76,5 +82,6 @@ def read_metadata(path: Path) -> pd.DataFrame:
 
 def load_dtu(directory: Path, *, download: bool = False) -> Dataset:
     prepare_files(directory, download=download)
-    return align(read_archive(directory / "a_eems.zip"), read_metadata(directory / "b_metadata.ods"),
-                 ANALYTES, CONCENTRATION_UNIT)
+    eems = read_archive(directory / "a_eems.zip")
+    metadata = read_metadata(directory / "b_metadata.ods")
+    return align(eems, metadata, ANALYTES, CONCENTRATION_UNIT)
