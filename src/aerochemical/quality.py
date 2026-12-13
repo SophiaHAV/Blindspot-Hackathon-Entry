@@ -33,6 +33,8 @@ def summarize(data: Dataset, samples: pd.DataFrame) -> dict:
     for sample_id, matrix in zip(m.index, z):
         signatures[sha256(matrix.tobytes()).hexdigest()].append(sample_id)
     groups = samples.dp_prefix.value_counts()
+    complete = samples.complete_trio_sum_ug_L.notna()
+    signal = samples.ex255_em340p4_RU
     return {
         "source_doi": DOI,
         "sha256": {name: entry[1] for name, entry in FILES.items()},
@@ -72,6 +74,8 @@ def summarize(data: Dataset, samples: pd.DataFrame) -> dict:
         },
         "inspection": {
             "excitation_nm": EX_NM, "emission_nm": EM_NM,
+            "signal_RU_complete_trio": describe(signal[complete]),
+            "signal_RU_incomplete_trio": describe(signal[~complete]),
             "trio": TRIO, "complete_trios": int(samples.complete_trio_sum_ug_L.count()),
             "paired_trios": int(samples[["ex255_em340p4_RU", "complete_trio_sum_ug_L"]].dropna().shape[0]),
         },
@@ -83,6 +87,8 @@ def markdown(report: dict) -> str:
     s, c, f = report["sensor_mV"], report["chemistry"], report["inspection"]
     x, y = e["excitation_nm"], e["emission_nm"]
     groups = p["dp_prefix_sizes"]
+    full = f["signal_RU_complete_trio"]
+    partial = f["signal_RU_incomplete_trio"]
     lines = [
         "# DTU groundwater · quality report", "",
         f"Data from [Vinther et al., DTU v1](https://doi.org/{report['source_doi']}) · "
@@ -132,7 +138,12 @@ def markdown(report: dict) -> str:
         "## Exploratory comparison", "",
         f"{f['paired_trios']} observations have numeric sulfanilic acid, sulfanilamide and sulfaguanidine values and a finite "
         f"measurement at excitation {EX_NM:g} nm and emission {EM_NM:g} nm. "
-        "Restricting a sum to complete rows may select for higher concentrations. "
+        "The sum is defined only for those complete rows.", "",
+        f"Median fluorescence here is **{full['median']:.2f} R.U.** for the "
+        f"{full['numeric']} complete rows and **{partial['median']:.2f} R.U.** for the "
+        f"{partial['numeric']} others. See the [coverage comparison](figures/07_coverage.png). "
+        "Selecting complete rows changes the observed signal distribution. "
+        "The source does not establish the reason for missing chemistry. "
         "No independent validation, detection threshold or causal interpretation follows.", "",
         "See [methods](../docs/methodology.md) and [limitations](../docs/limitations.md).",
     ])

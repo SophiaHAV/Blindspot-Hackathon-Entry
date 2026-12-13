@@ -69,6 +69,11 @@ def test_audit_matches_release(study):
     assert report["eem"]["always_missing_coordinates"] == 940
     assert report["eem"]["always_zero_coordinates"] == 589
     assert report["inspection"]["paired_trios"] == 78
+    full = report["inspection"]["signal_RU_complete_trio"]
+    partial = report["inspection"]["signal_RU_incomplete_trio"]
+    assert full["numeric"] == 78 and partial["numeric"] == 62
+    assert full["median"] == pytest.approx(36.456587)
+    assert partial["median"] == pytest.approx(0.198152, abs=1e-6)
     json.dumps(report, allow_nan=False)
 
 
@@ -108,7 +113,7 @@ def test_run_preserves_every_matrix_and_table_entry(tmp_path):
     assert json.loads((results / "quality.json").read_text(encoding="utf-8")) == report
     assert (results / "quality.md").is_file()
     figures = list((results / "figures").glob("*.png"))
-    assert len(figures) == 6
+    assert len(figures) == 7
     assert all(f.read_bytes().startswith(b"\x89PNG") for f in figures)
 
 

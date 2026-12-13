@@ -176,6 +176,37 @@ def associations(d: Dataset, samples: pd.DataFrame, directory: Path):
            "The sum requires sulfanilic acid, sulfanilamide and sulfaguanidine. Missing values can bias this subset. Association cannot establish specificity.")
 
 
+def coverage(samples: pd.DataFrame, directory: Path):
+    """Compare the same measured cell in complete and incomplete chemistry records."""
+    fig = page(7, "Complete chemistry records favor stronger signals",
+               "At 255 nm excitation and 340.4 nm emission, the EEM value is available for every sample.")
+    ax = fig.add_axes([.11, .24, .555, .49])
+    complete = samples.complete_trio_sum_ug_L.notna()
+    for i, (mask, name, color, style) in enumerate([
+        (complete, "All three values", TEAL, "-"),
+        (~complete, "At least one blank", RUST, "--"),
+    ]):
+        vals = np.sort(samples.loc[mask, "ex255_em340p4_RU"].to_numpy())
+        q = 100 * np.arange(1, len(vals) + 1) / len(vals)
+        ax.step(vals, q, where="post", color=color, lw=2.2, ls=style)
+        median = np.median(vals)
+        ax.scatter(median, 50, color=color, edgecolors="white", s=85, zorder=3)
+        top = .655 - .21 * i
+        fig.add_artist(Line2D([.706, .749], [top, top], color=color, ls=style,
+                              transform=fig.transFigure, lw=2.2))
+        fig.text(.76, top, name, va="center", weight="bold", color=color, fontsize=12)
+        fig.text(.706, top - .052, f"{len(vals)} samples", fontsize=11, color=MUTED)
+        fig.text(.706, top - .102, f"Median {median:.2f} R.U.", fontsize=13, weight="bold")
+    ax.set_xscale("log")
+    ax.set_xticks([.01, .1, 1, 10, 100], labels=["0.01", "0.1", "1", "10", "100"])
+    ax.set(ylim=(-1, 102), xlabel="Fluorescence (R.U., log scale)",
+           ylabel="Group at or below this intensity (%)")
+    ax.set_yticks([0, 25, 50, 75, 100])
+    grid(ax)
+    finish(fig, directory, "07_coverage.png",
+           "Groups reflect reporting of sulfanilic acid, sulfanilamide and sulfaguanidine. Dots mark medians. Reasons for blanks are unknown.")
+
+
 def plot_all(data: Dataset, samples: pd.DataFrame, directory: Path) -> None:
     directory.mkdir(parents=True, exist_ok=True)
     style = {"font.family": "DejaVu Sans", "font.size": 11, "axes.labelpad": 8,
@@ -187,3 +218,4 @@ def plot_all(data: Dataset, samples: pd.DataFrame, directory: Path) -> None:
         for display in (heatmaps, spectra, intensity_distribution, missingness, concentrations):
             display(data, directory)
         associations(data, samples, directory)
+        coverage(samples, directory)
