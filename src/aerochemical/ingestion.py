@@ -25,7 +25,7 @@ ID = "Sample name"
 def read_eem(stream: BinaryIO, member: str) -> EEM:
     """Parse a single CSV. A NaN corner separates two numerical wavelength axes."""
     try:
-        grid = np.loadtxt(stream, delimiter=",", ndmin=2)
+        grid = np.loadtxt(stream, delimiter=",", ndmin=2, comments=None)
     except ValueError as exc:
         raise ValueError(f"{member}: invalid numerical CSV or ragged rows") from exc
     if grid.size == 0 or not np.isnan(grid[0, 0]):

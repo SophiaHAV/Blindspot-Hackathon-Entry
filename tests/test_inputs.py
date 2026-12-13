@@ -55,6 +55,7 @@ def test_zip_ods_join_preserves_order_axes_and_missing_values(tmp_path, table):
     (b"250", b"-1"),          # Nonphysical wavelength
     (b"4,5,6", b"4,5"),       # Ragged row
     (b"4,5,6", b"4,?,6"),     # Unknown text
+    (b"4,5,6", b"4,5,6#?"),   # An unexpected qualifier must not be ignored
     (b"4,5,6", b"4,inf,6"),   # Nonfinite measurement
 ])
 def test_invalid_csv(old, new):
