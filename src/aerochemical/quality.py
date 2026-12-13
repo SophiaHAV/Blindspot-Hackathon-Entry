@@ -85,7 +85,7 @@ def markdown(report: dict) -> str:
     groups = p["dp_prefix_sizes"]
     lines = [
         "# DTU groundwater · quality report", "",
-        f"Source: [Vinther et al., DTU v1](https://doi.org/{report['source_doi']}) · "
+        f"Data from [Vinther et al., DTU v1](https://doi.org/{report['source_doi']}) · "
         "[attribution and source files](../data/DATA_SOURCES.md) · [full audit](quality.json)",
         "",
         f"**{p['exact_matches']} exact ID matches** passed the one-to-one join. "
@@ -94,9 +94,9 @@ def markdown(report: dict) -> str:
         "",
         "## Identity and dependence", "",
         f"- No duplicate or unmatched IDs passed validation. "
-        f"Byte-identical matrix groups found: {len(p['identical_matrix_groups'])}.",
+        f"{len(p['identical_matrix_groups'])} groups of byte-identical matrices.",
         f"- {len(groups)} distinct DP prefixes, {p['repeated_prefixes']} repeated. "
-        "These are potential dependencies within one plume, not verified independent sites.",
+        "Shared prefixes suggest dependence within one plume. Their physical meaning needs verification.",
         "- The paper discusses six discordant observations and possible mislabeling. "
         "All IDs and observations are retained. No corrected crosswalk was available.",
         "",
@@ -130,7 +130,7 @@ def markdown(report: dict) -> str:
     lines.extend([
         "", "Medians use reported values only. A dash means there were none.", "",
         "## Exploratory comparison", "",
-        f"{f['paired_trios']} observations have all three of {', '.join(TRIO)} and a finite "
+        f"{f['paired_trios']} observations have numeric sulfanilic acid, sulfanilamide and sulfaguanidine values and a finite "
         f"measurement at excitation {EX_NM:g} nm and emission {EM_NM:g} nm. "
         "Restricting a sum to complete rows may select for higher concentrations. "
         "No independent validation, detection threshold or causal interpretation follows.", "",
