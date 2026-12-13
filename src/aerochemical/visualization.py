@@ -178,7 +178,7 @@ def associations(d: Dataset, samples: pd.DataFrame, directory: Path):
 
 def coverage(samples: pd.DataFrame, directory: Path):
     """Compare the same measured cell in complete and incomplete chemistry records."""
-    fig = page(7, "Complete chemistry records favor stronger signals",
+    fig = page(7, "Stronger signals when all three values are reported",
                "At 255 nm excitation and 340.4 nm emission, the EEM value is available for every sample.")
     ax = fig.add_axes([.11, .24, .555, .49])
     complete = samples.complete_trio_sum_ug_L.notna()

@@ -45,7 +45,7 @@ Fleck, J. A., Marvin-DiPasquale, M. C., Bergamaschi, B., Windham-Myers, L., Alpe
 
 **Suitability.** This is a candidate for testing indirect associations with water composition. Ordinary fluorescence does not directly identify mercury. Verify shared sample IDs, collection times, fractions and replicate relationships before pairing. Hold out whole sites or campaigns and account for tidal dependence. Site count cannot establish the number of matched samples. The observation counts, join keys, actual grids, intensity and chemistry units, missingness, detection limits, uncertainties and quality flags remain unverified.
 
-**Optional manual acquisition.** USGS and ScienceBase returned HTTP 403 for the landing pages, metadata and file requests on 2026-12-13. The following local ZIP names identify the two required downloads. Original CSV member names were unavailable. In each ScienceBase record choose **Download All**, keep the archive intact and save the metadata alongside it.
+**Optional manual acquisition.** The [USGS study page](https://www.usgs.gov/data/high-resolution-and-discrete-temporal-and-spatial-water-quality-measurements-support-modeling) is the original starting point. USGS and ScienceBase returned HTTP 403 for the landing pages, metadata and file requests on 2026-12-13. The following local ZIP names identify the two required downloads. Original CSV member names were unavailable. In each ScienceBase record choose **Download All**, keep the archive intact and save the metadata alongside it.
 
 | Record | Repository location | Metadata to save in the same folder |
 |---|---|---|

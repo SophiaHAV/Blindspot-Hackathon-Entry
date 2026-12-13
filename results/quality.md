@@ -45,6 +45,6 @@ Medians use reported values only. A dash means there were none.
 
 78 observations have numeric sulfanilic acid, sulfanilamide and sulfaguanidine values and a finite measurement at excitation 255 nm and emission 340.4 nm. The sum is defined only for those complete rows.
 
-Median fluorescence here is **36.46 R.U.** for the 78 complete rows and **0.20 R.U.** for the 62 others. See the [coverage comparison](figures/07_coverage.png). Selecting complete rows changes the observed signal distribution. The source does not establish the reason for missing chemistry. No independent validation, detection threshold or causal interpretation follows.
+Median fluorescence here is **36.46 R.U.** for the 78 rows with all three values and **0.20 R.U.** for the 62 others. See the [coverage comparison](figures/07_coverage.png). Selecting complete rows changes the observed signal distribution. The source does not establish the reason for missing chemistry. No independent validation, detection threshold or causal interpretation follows.
 
 See [methods](../docs/methodology.md) and [limitations](../docs/limitations.md).

@@ -140,7 +140,7 @@ def markdown(report: dict) -> str:
         f"measurement at excitation {EX_NM:g} nm and emission {EM_NM:g} nm. "
         "The sum is defined only for those complete rows.", "",
         f"Median fluorescence here is **{full['median']:.2f} R.U.** for the "
-        f"{full['numeric']} complete rows and **{partial['median']:.2f} R.U.** for the "
+        f"{full['numeric']} rows with all three values and **{partial['median']:.2f} R.U.** for the "
         f"{partial['numeric']} others. See the [coverage comparison](figures/07_coverage.png). "
         "Selecting complete rows changes the observed signal distribution. "
         "The source does not establish the reason for missing chemistry. "
